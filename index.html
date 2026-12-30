@@ -255,7 +255,7 @@
         }
         .fortune-stage[data-state="landed"] .fortune-bundle{transform:translate(-6px,0) rotate(0)}
         .fortune-stage[data-state="landed"] .fortune-falling-stick,.fortune-stage[data-state="revealed"] .fortune-falling-stick{transform:translate(2px,150px) rotate(86deg) scale(.96)}
-        .fortune-stage[data-state="ready"][data-manual-shake="true"] .fortune-bundle{transform:translateX(clamp(-6px,var(--hand-x,0px),6px)) rotate(clamp(-10deg,var(--hand-angle,0deg),10deg))}
+        .fortune-stage[data-state="ready"][data-manual-shake="true"] .fortune-bundle{transform:translateX(clamp(-11px,var(--hand-x,0px),11px)) rotate(clamp(-15deg,var(--hand-angle,0deg),15deg))}
         @container(max-width:260px){.fortune-bundle{scale:.77}.fortune-falling-stick{scale:.74}}
         @media(max-width:420px){.fortune-bundle{top:75px}.fortune-falling-stick{top:77px}.fortune-altar{top:294px}.fortune-shadow{top:291px}}
         @media(prefers-reduced-motion:reduce){.fortune-stage[data-state="pulling"] .fortune-falling-stick{transform:translate(2px,150px) rotate(86deg) scale(.96)}}
@@ -483,7 +483,7 @@
                         <div id="formFeedback" class="hidden p-3 rounded-2xl text-xs sm:text-sm font-bold flex items-start space-x-2 shadow-sm"></div>
 
                         <button type="submit" id="registerBtn" class="w-full py-3.5 px-4 bg-gradient-to-r from-castle-red to-castle-redLight hover:from-castle-redDark hover:to-castle-red text-white font-bold text-xs sm:text-sm rounded-2xl shadow-lg transition-all flex items-center justify-center space-x-2 cursor-pointer border border-amber-400">
-                            <span>驗證身份並解鎖抽獎機</span>
+                            <span id="registerBtnLabel">驗證身份並解鎖抽獎機</span>
                             <i class="fa-solid fa-arrow-right"></i>
                         </button>
                     </form>
@@ -621,7 +621,7 @@
                         </div>
                         <button type="button" id="fortuneSensorButton" class="fortune-sensor" aria-pressed="false" hidden>啟用手機搖晃感應</button>
 <button id="fortuneAction" type="button" class="fortune-action" disabled>請先登記驗證</button>
-<p id="fortuneDownloadHint" hidden class="text-xs text-stone-600">手機也可長按卷軸圖片儲存。若已抽獎，仍可由「查詢折扣」找回紀錄。</p>
+<p id="fortuneDownloadHint" hidden class="text-xs text-stone-600">手機點「存入相簿」後選擇儲存影像；亦可長按完整券面儲存。若已抽獎，可由「查詢折扣」找回紀錄。</p>
 <button id="fortuneReset" hidden type="button" class="fortune-download-extra" onclick="resetSession()">完成・下一位客戶</button>
 <button id="fortuneSound" class="fortune-sound" type="button" aria-pressed="true">🔊 音效：開啟</button>
 </section>
@@ -888,18 +888,19 @@
             <div class="w-full space-y-3 pb-1">
                 <div class="bg-amber-100/70 border border-amber-300 rounded-2xl p-2.5 text-[11px] text-castle-redDark flex items-center justify-center space-x-2 text-center font-bold shadow-sm">
                     <i class="fa-solid fa-camera text-castle-red text-base shrink-0"></i>
-                    <span><strong>一鍵存相簿：</strong>點擊右側按鈕自動下載完整憑證圖檔！</span>
+                    <span><strong>一鍵存相簿：</strong>手機點擊右側按鈕後選擇儲存影像；電腦則下載完整憑證。</span>
                 </div>
 
                 <div class="flex space-x-2.5">
                     <button onclick="playClickSound(); closeResultModal()" class="flex-1 py-3 px-3 bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold rounded-2xl text-xs transition-all cursor-pointer flex items-center justify-center">
                         關閉視窗
                     </button>
-                    <button onclick="playClickSound(); captureAndSaveScreenshot()" class="flex-1 py-3 px-3 bg-gradient-to-r from-castle-red to-castle-redLight text-white font-bold rounded-2xl text-xs transition-all shadow-md flex items-center justify-center space-x-1.5 border border-amber-400 cursor-pointer">
+                    <button id="gridSaveButton" onclick="playClickSound(); captureAndSaveScreenshot()" class="flex-1 py-3 px-3 bg-gradient-to-r from-castle-red to-castle-redLight text-white font-bold rounded-2xl text-xs transition-all shadow-md flex items-center justify-center space-x-1.5 border border-amber-400 cursor-pointer">
                         <i class="fa-solid fa-camera-retro"></i>
-                        <span>存入相簿</span>
+                        <span id="gridSaveLabel">存入相簿</span>
                     </button>
                 </div>
+                <button id="gridImageButton" type="button" onclick="showGridCouponImage()" class="w-full text-xs font-bold text-castle-redDark underline py-1">顯示完整圖片（可長按儲存）</button>
             </div>
         </div>
     </div>
@@ -930,6 +931,17 @@
             </div>
         </div>
         <div style="font-size: 10px; color: #888; font-weight: bold;">© 2026 微笑城堡窗簾 Smile Castle.</div>
+    </div>
+
+    <div id="couponSaveModal" role="dialog" aria-modal="true" aria-labelledby="couponSaveTitle" hidden style="position:fixed;inset:0;z-index:110;background:rgba(33,19,13,.78);display:flex;justify-content:center;align-items:center;padding:12px">
+        <div class="prize-preview-panel">
+            <header class="flex justify-between items-start gap-2 border-b border-amber-200 p-4">
+                <div><h3 id="couponSaveTitle" class="font-serif font-black text-lg text-castle-redDark">儲存完整券面</h3><p class="text-xs text-stone-600 mt-1">請長按下方圖片，選擇「儲存影像／加入照片」。若手機沒有此選項，可下載 PNG 檔再移入相簿。</p></div>
+                <button id="couponSaveClose" type="button" class="prize-preview-btn">關閉 ×</button>
+            </header>
+            <div class="prize-preview-body"><img id="couponSaveImage" alt="完整中獎券面" style="display:block;width:100%;height:auto;max-width:480px;margin:auto;-webkit-touch-callout:default;user-select:auto"></div>
+            <div class="p-3 border-t border-amber-200"><button id="couponSaveDownload" class="fortune-action" type="button">下載 PNG 檔案</button></div>
+        </div>
     </div>
 
     <div id="prizePreviewModal" role="dialog" aria-modal="true" aria-labelledby="prizePreviewHeading" hidden>
@@ -1588,12 +1600,16 @@ let fortuneAudioCtx=null;
         function createFortuneGestures({stage, sensorButton, progress, hint, canShake, onDraw, onAudioUnlock, onShakeSound, onQuiet}) {
             const REQUIRED = 6;
             let count=0, lastDirection=0, lastStroke=0, lastMove=0, idleTimer=null, resetTimer=null;
-            let pointer=null, anchor=0, sensorActive=false, pendingPermission=false, generation=0, gravityBase=null, movingSound=false;
+            let pointer=null, anchor=0, sensorActive=false, pendingPermission=false, gravityBase=null, movingSound=false;
+            let tiltAnchor=null, lastMotionAt=-Infinity, lastVisualAt=-Infinity, sampleTimer=null, gotSample=false, userDisabled=false, permissionAttempted=false;
+            const motionAPI=window.DeviceMotionEvent, orientationAPI=window.DeviceOrientationEvent;
+            let motionAllowed=!!motionAPI&&typeof motionAPI.requestPermission!=='function';
+            let orientationAllowed=!!orientationAPI&&typeof orientationAPI.requestPermission!=='function';
             const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
             const mobile = (navigator.maxTouchPoints || 0)>0 || window.matchMedia?.('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-            const hasSensor = mobile && typeof window.DeviceMotionEvent !== 'undefined';
+            const hasSensor = mobile && !!(motionAPI||orientationAPI);
             const sensorAvailable = hasSensor && window.isSecureContext !== false;
-            const defaultHint=()=>mobile ? (!sensorAvailable?'手機感應不可用；可用手指拖曳籤筒':sensorActive?'左右輕搖手機 3 次往返，也可以用手指拖曳籤筒':'啟用手機感應，或用手指左右拖曳籤筒') : '按住籤筒，滑鼠左右拖曳 3 次往返';
+            const defaultHint=()=>mobile ? (!sensorAvailable?'手機感應不可用；可用手指拖曳籤筒':pendingPermission?'等待手機動作與方向權限…':sensorActive?'左右輕搖或傾斜手機 3 次往返，也可拖曳籤筒':'點「啟用手機感應」，或用手指左右拖曳籤筒') : '按住籤筒，滑鼠左右拖曳 3 次往返';
             function display(message) {
                 progress.value=count;
                 progress.setAttribute('aria-valuetext',count+' / '+REQUIRED+' 次搖動');
@@ -1620,25 +1636,21 @@ let fortuneAudioCtx=null;
             }
             function stop(resetSensor=false) {
                 releasePointer();
-                quiet(); resetProgress(); gravityBase=null;
-                if(resetSensor) {
-                    generation++; pendingPermission=false; sensorActive=false;
-                    window.removeEventListener('devicemotion',onMotion);
-                    refreshSensor();
-                }
+                quiet(); resetProgress(); gravityBase=null;tiltAnchor=null;lastMotionAt=-Infinity;
+                if(resetSensor){detachSensors();refreshSensor();}
             }
             function refreshSensor() {
-                sensorButton.hidden=!hasSensor || stage.dataset.state!=='ready';
+                sensorButton.hidden=!mobile || stage.dataset.state!=='ready';
                 sensorButton.disabled=!sensorAvailable || !canShake() || pendingPermission;
                 sensorButton.setAttribute('aria-pressed',String(sensorActive));
-                sensorButton.textContent=!sensorAvailable?'手機感應需使用 HTTPS':
+                sensorButton.textContent=!hasSensor?'此瀏覽器不支援手機感應':!sensorAvailable?'手機感應需使用 HTTPS':
                     pendingPermission?'等待感應器權限…':sensorActive?'手機感應已開啟 · 點此關閉':'啟用手機搖晃感應';
             }
             function jiggle(direction,intensity) {
                 if(!canShake())return;
                 stage.setAttribute('data-manual-shake','true');
-                stage.style.setProperty('--hand-angle',(direction*clamp(intensity*15,4,17)).toFixed(1)+'deg');
-                stage.style.setProperty('--hand-x',(direction*clamp(intensity*11,2,13)).toFixed(1)+'px');
+                stage.style.setProperty('--hand-angle',(direction*clamp(intensity*18,3,17)).toFixed(1)+'deg');
+                stage.style.setProperty('--hand-x',(direction*clamp(intensity*15,2,13)).toFixed(1)+'px');
                 stage.style.setProperty('--hand-offset',(-clamp(intensity*10,2,10)).toFixed(1)+'px');
                 if(!movingSound){movingSound=true;onShakeSound();}
                 clearTimeout(idleTimer); idleTimer=setTimeout(quiet,350);
@@ -1656,7 +1668,7 @@ let fortuneAudioCtx=null;
                 if(count===REQUIRED) {
                     // Remove all manual movement before the single API request.
                     releasePointer(); quiet(); clearTimeout(resetTimer);
-                    sensorActive=false; window.removeEventListener('devicemotion',onMotion);
+                    detachSensors();
                     onDraw('gesture');
                     refreshSensor();
                 }
@@ -1678,50 +1690,100 @@ let fortuneAudioCtx=null;
             stage.addEventListener('pointerup',pointerEnd);
             stage.addEventListener('pointercancel',pointerEnd);
             stage.addEventListener('lostpointercapture',e=>{if(e.pointerId===pointer){pointer=null;quiet();}});
-            function onMotion(e) {
-                if(!sensorActive || !canShake() || pointer!==null)return;
-                const angle=window.screen?.orientation?.angle ?? Number(window.orientation || 0);
-                const axis=Math.abs(angle)%180===90?'y':'x';
-                const raw=e.acceleration?.[axis];
-                let a=typeof raw==='number' && Number.isFinite(raw)?raw:null;
-                if(a===null){
-                    const g=e.accelerationIncludingGravity?.[axis];
-                    if(typeof g!=='number' || !Number.isFinite(g))return;
-                    if(gravityBase===null){gravityBase=g;return;}
-                    gravityBase=.9*gravityBase+.1*g; a=g-gravityBase;
-                }
-                if(Math.abs(a)<2.2)return;
-                stroke(Math.sign(a)*(angle===90?-1:1),Math.min(1.2,Math.abs(a)/6));
+            function sensorAngle(){return Number(window.screen?.orientation?.angle ?? window.orientation ?? 0);}
+            const usable=v=>typeof v==='number'&&Number.isFinite(v);
+            function sawSample(){
+                if(!gotSample){gotSample=true;clearTimeout(sampleTimer);display();}
             }
-            sensorButton.addEventListener('click',async()=>{
-                if(!canShake() || !sensorAvailable || pendingPermission)return;
-                if(sensorActive){
-                    stop(true); display('手機感應已關閉；仍可左右拖曳籤筒');return;
+            function visual(direction,intensity){
+                const now=performance.now();
+                if(now-lastVisualAt>=30){lastVisualAt=now;jiggle(direction,intensity);}
+            }
+            function onMotion(e) {
+                if(!sensorActive||!canShake()||pointer!==null)return;
+                const angle=sensorAngle(),landscape=Math.abs(angle)%180===90,axis=landscape?'y':'x';
+                const raw=e.acceleration?.[axis],g=e.accelerationIncludingGravity?.[axis];
+                if(!usable(raw)&&!usable(g))return;
+                sawSample();
+                let filtered=0;
+                if(usable(g)){
+                    if(gravityBase===null)gravityBase=g;
+                    else {gravityBase=.88*gravityBase+.12*g;filtered=g-gravityBase;}
                 }
-                onAudioUnlock();
-                const token=++generation; pendingPermission=true; refreshSensor();
-                try {
-                    const motion=window.DeviceMotionEvent;
-                    const permission=typeof motion.requestPermission==='function'?await motion.requestPermission():'granted';
-                    if(token!==generation || !canShake())return;
-                    if(permission!=='granted'){display('未授權手機感應；可用手指拖曳或直接抽籤');return;}
-                    sensorActive=true; gravityBase=null;
-                    window.addEventListener('devicemotion',onMotion,{passive:true});display();
-                    // On browsers that deliver no usable samples, dragging still works.
-                }catch{
-                    if(token===generation)display('手機感應無法啟用；可使用拖曳或直接抽籤');
-                }finally{
-                    if(token===generation){pendingPermission=false;refreshSensor();}
-                }
+                // Some mobile browsers return zero for acceleration but usable gravity data.
+                const a=usable(raw)&&Math.abs(raw)>.22?raw:filtered;
+                if(Math.abs(a)<.24)return;
+                if(Math.abs(a)>=1.0)lastMotionAt=performance.now();
+                const direction=Math.sign(a)*(angle===90?-1:1),intensity=Math.min(1.2,Math.abs(a)/2.9);
+                if(Math.abs(a)>=1.0)stroke(direction,intensity);
+                else visual(direction,intensity);
+            }
+            function onOrientation(e){
+                if(!sensorActive||!canShake()||pointer!==null)return;
+                const angle=sensorAngle(),landscape=Math.abs(angle)%180===90;
+                const raw=landscape?e.beta:e.gamma;
+                if(!usable(raw))return;
+                sawSample();
+                if(tiltAnchor===null){tiltAnchor=raw;return;}
+                // When acceleration is working, avoid counting the same movement twice.
+                if(performance.now()-lastMotionAt<380){tiltAnchor=raw;return;}
+                const delta=raw-tiltAnchor;
+                if(Math.abs(delta)<2)return;
+                const direction=Math.sign(delta)*(angle===90?-1:1),intensity=Math.min(1.2,Math.abs(delta)/15);
+                if(Math.abs(delta)>=7){tiltAnchor=raw;stroke(direction,intensity);}
+                else visual(direction,intensity);
+            }
+            function detachSensors(){
+                sensorActive=false;clearTimeout(sampleTimer);gotSample=false;
+                window.removeEventListener('devicemotion',onMotion);
+                window.removeEventListener('deviceorientation',onOrientation);
+            }
+            function attachSensors(){
+                if(!sensorAvailable||!canShake()||userDisabled||sensorActive||!(motionAllowed||orientationAllowed))return;
+                sensorActive=true;gravityBase=null;tiltAnchor=null;lastMotionAt=-Infinity;lastVisualAt=-Infinity;gotSample=false;
+                if(motionAllowed)window.addEventListener('devicemotion',onMotion,{passive:true});
+                if(orientationAllowed)window.addEventListener('deviceorientation',onOrientation,{passive:true});
+                sampleTimer=setTimeout(()=>{
+                    if(sensorActive&&!gotSample)display('尚未收到手機感應資料，請用 Safari／Chrome 開啟並允許動作與方向存取，或直接拖曳。');
+                },2500);
+                refreshSensor();display();
+            }
+            function preparePermission(force=false){
+                if(!sensorAvailable||pendingPermission)return;
+                if(motionAllowed||orientationAllowed){permissionAttempted=true;userDisabled=false;attachSensors();return;}
+                if(permissionAttempted&&!force)return;
+                permissionAttempted=true;pendingPermission=true;userDisabled=false;
+                // Initiate each permission request synchronously within the actual tap.
+                const asks=[];
+                const request=(api,key)=>{
+                    if(!api||typeof api.requestPermission!=='function')return;
+                    try{asks.push(Promise.resolve(api.requestPermission()).then(value=>{
+                        if(value==='granted'){if(key==='motion')motionAllowed=true;else orientationAllowed=true;}
+                    }).catch(()=>{}));}catch{}
+                };
+                request(motionAPI,'motion');request(orientationAPI,'orientation');
+                refreshSensor();
+                Promise.allSettled(asks).then(()=>{
+                    pendingPermission=false;attachSensors();refreshSensor();
+                    if(canShake()&&!sensorActive)display('尚未允許手機感應；可點按重試，或拖曳籤筒／直接抽籤。');
+                });
+            }
+            sensorButton.addEventListener('click',()=>{
+                if(!canShake()||!sensorAvailable||pendingPermission)return;
+                if(sensorActive){userDisabled=true;stop(true);display('手機感應已關閉；仍可左右拖曳籤筒');return;}
+                onAudioUnlock();userDisabled=false;preparePermission(true);
             });
             window.addEventListener('blur',()=>{releasePointer();quiet();});
-            document.addEventListener('visibilitychange',()=>{if(document.hidden)stop(true);});
-            refreshSensor(); display();
+            document.addEventListener('visibilitychange',()=>{
+                if(document.hidden)stop(true);else if(canShake())attachSensors();
+            });
+            refreshSensor();display();
             return {
-                ready(){stop(true);refreshSensor();display();},
+                preparePermission(){onAudioUnlock();preparePermission();},
+                ready(){stop(true);userDisabled=false;attachSensors();refreshSensor();display();},
                 stop(){stop(true);},
-                sync(){refreshSensor();},
-                disableForDraw(){releasePointer();quiet();clearTimeout(resetTimer);sensorActive=false;gravityBase=null;generation++;pendingPermission=false;window.removeEventListener('devicemotion',onMotion);refreshSensor();}
+                sync(){refreshSensor();if(canShake())attachSensors();},
+                disableForDraw(){releasePointer();quiet();clearTimeout(resetTimer);detachSensors();refreshSensor();}
             };
         }
 
@@ -1910,12 +1972,52 @@ let fortuneAudioCtx=null;
                 art.hidden=true;art.removeAttribute('src');fallback.hidden=false;return '';
             }
         }
-        function clickScrollDownload(url,filename) {
-            if(!url)return false;
-            const anchor=document.createElement('a');
-            anchor.href=url;anchor.download=filename;anchor.hidden=true;
+        const photoMobile=()=>/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(navigator.maxTouchPoints||0)>0&&!!window.matchMedia?.('(pointer: coarse)').matches;
+        let couponHelpURL='',couponHelpFilename='',photoSaveEpoch=0;
+        function closeCouponSaveHelp(){
+            photoSaveEpoch++;$('couponSaveModal').hidden=true;$('couponSaveImage').removeAttribute('src');
+            if(couponHelpURL.startsWith('blob:'))URL.revokeObjectURL(couponHelpURL);
+            couponHelpURL='';couponHelpFilename='';
+        }
+        $('couponSaveClose').onclick=closeCouponSaveHelp;
+        $('couponSaveModal').addEventListener('click',e=>{if(e.target===$('couponSaveModal'))closeCouponSaveHelp();});
+        $('couponSaveDownload').onclick=()=>{if(couponHelpURL)downloadCouponURL(couponHelpURL,couponHelpFilename);};
+        function downloadCouponURL(url,filename){
+            const anchor=document.createElement('a');anchor.href=url;anchor.download=filename;anchor.hidden=true;
             document.body.append(anchor);
             try{anchor.click();return true}finally{anchor.remove()}
+        }
+        function openCouponSaveHelp(blob,filename,sourceURL=''){
+            closeCouponSaveHelp();
+            couponHelpURL=sourceURL||URL.createObjectURL(blob);couponHelpFilename=filename;
+            $('couponSaveImage').src=couponHelpURL;$('couponSaveModal').hidden=false;
+        }
+        function saveCouponBlob(blob,filename,sourceURL=''){
+            if(photoMobile()){
+                const epoch=photoSaveEpoch;
+                try{
+                    const file=new File([blob],filename,{type:'image/png'});
+                    if(typeof navigator.share==='function'&&navigator.canShare?.({files:[file]})){
+                        // Call directly from the tap; async conversion 會失去 Safari 的使用者手勢。
+                        navigator.share({files:[file]}).catch(err=>{
+                            if(err?.name!=='AbortError'&&epoch===photoSaveEpoch)openCouponSaveHelp(blob,filename,sourceURL);
+                        });
+                        return true;
+                    }
+                }catch{}
+                openCouponSaveHelp(blob,filename,sourceURL);return true;
+            }
+            if(sourceURL)return downloadCouponURL(sourceURL,filename);
+            const url=URL.createObjectURL(blob);
+            try{return downloadCouponURL(url,filename)}finally{setTimeout(()=>URL.revokeObjectURL(url),10000);}
+        }
+        function clickScrollDownload(url,filename){
+            if(!url)return false;
+            if(!photoMobile())return downloadCouponURL(url,filename);
+            try{
+                const bytes=Uint8Array.from(atob(url.split(',')[1]),c=>c.charCodeAt(0));
+                return saveCouponBlob(new Blob([bytes],{type:'image/png'}),filename,url);
+            }catch{openCouponSaveHelp(null,filename,url);return true;}
         }
         // Firestore 是唯一真實資料來源；不以每台裝置的 localStorage 當抽獎紀錄。
         async function initSystem() {
@@ -1939,9 +2041,7 @@ let fortuneAudioCtx=null;
                     await signInAnonymously(auth);
                 }
                 recordsRef = collection(db, ...recordsCollectionPath);
-                // 啟動時只讀取一個不存在的診斷文件，不再訂閱全體中獎資料。
-                // 伺服器回應「文件不存在」仍代表資料庫可讀取。
-                await getDocFromServer(doc(recordsRef, 'connection_check_test'));
+                // The configuration read also confirms the actual collection is reachable.
                 await loadCampaignSettings();
                 setCloudStatus(true, '');
             } catch (err) {
@@ -1962,7 +2062,7 @@ let fortuneAudioCtx=null;
             document.getElementById('navLookupBtn').className = "px-2.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-amber-50 text-castle-redDark hover:bg-amber-100 flex items-center space-x-1.5 border border-amber-300 cursor-pointer";
 
             if (viewName === 'frontend') {
-                document.getElementById('frontendView').classList.remove('hidden');
+                document.getElementById('frontendView').classList.remove('hidden');gestures.sync();
                 document.getElementById('navFrontendBtn').className = "px-2.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gradient-to-r from-castle-red to-castle-redLight text-white shadow-md flex items-center space-x-1.5 border border-amber-400 cursor-pointer";
             } else if (viewName === 'lookup') {
                 document.getElementById('lookupView').classList.remove('hidden');
@@ -1991,10 +2091,17 @@ let fortuneAudioCtx=null;
             if(drawBusy||hasSpun||registrationBusy||currentVerifiedUser)return;
             registrationBusy=true;const requestedId=selectedCampaignId;
             $('campaignSelect').disabled=true;
-            registerBtn.disabled = true;
+            registerBtn.disabled = true;$('registerBtnLabel').textContent='正在驗證資格…';
+            feedbackEl.classList.add('hidden');
+            // iOS requires an immediate user gesture for sensor permission, not a post-Firebase callback.
+            if(getCampaign(requestedId).game==='fortune')gestures.preparePermission();
             let existing = null;
             try {
-                const fresh=campaignsFromSnapshot(await getDocFromServer(doc(recordsRef,CONFIG_DOC_ID)));
+                const [configSnap,existingSnap]=await Promise.all([
+                    getDocFromServer(doc(recordsRef,CONFIG_DOC_ID)),
+                    getDocFromServer(doc(recordsRef,recordDocId(requestedId,phone)))
+                ]);
+                const fresh=campaignsFromSnapshot(configSnap);
                 const freshCampaign=fresh.find(c=>c.id===requestedId);
                 updateFrontendCampaigns(fresh,requestedId);
                 if(!campaignCanDraw(freshCampaign)){
@@ -2003,14 +2110,13 @@ let fortuneAudioCtx=null;
                 if(!validPrizes(freshCampaign.prizes,freshCampaign.game)){
                     showCustomModal('這一期的獎項設定未完成，請聯絡管理員。','獎項設定錯誤','warning');return;
                 }
-                const existingSnap = await getDocFromServer(doc(recordsRef, recordDocId(requestedId,phone)));
                 existing = existingSnap.exists() ? existingSnap.data() : null;
             } catch (err) {
                 console.error('驗證電話時雲端查詢失敗:', err);
                 showCloudError('電話驗證失敗', err);
                 return;
             } finally {
-                registrationBusy=false;$('campaignSelect').disabled=false;
+                registrationBusy=false;$('campaignSelect').disabled=false;$('registerBtnLabel').textContent='驗證身份並解鎖抽獎機';
                 registerBtn.disabled = !cloudReady||!selectedCampaignId;
             }
             if (existing) {
@@ -2049,7 +2155,7 @@ let fortuneAudioCtx=null;
             if(state==='ready')gestures.ready();else gestures.sync();
             const btn=$('fortuneAction');
             btn.disabled=!['ready','landed','revealed'].includes(state);
-            btn.textContent={locked:'請先登記驗證',ready:'直接抽籤（免搖晃）',shaking:'正在求籤…',pulling:'好籤即將落地…',landed:'解籤・查看專屬籤詩',revealed:'下載籤詩折抵券 PNG'}[state]||'請稍候';
+            btn.textContent={locked:'請先登記驗證',ready:'直接抽籤（免搖晃）',shaking:'正在求籤…',pulling:'好籤即將落地…',landed:'解籤・查看專屬籤詩',revealed:'存入相簿／下載券面'}[state]||'請稍候';
         }
         const gestures=createFortuneGestures({stage,sensorButton:$('fortuneSensorButton'),progress:$('fortuneGestureProgress'),hint:$('fortuneGestureHint'),
             canShake:()=>!!currentVerifiedUser&&!drawBusy&&!hasSpun&&!document.hidden&&!$('frontendView').classList.contains('hidden')&&stage.dataset.state==='ready',
@@ -2072,7 +2178,7 @@ let fortuneAudioCtx=null;
             gestures.stop();stopTempleAudio();setFortuneState('locked','好運等你來','完成客戶資料登記即可抽籤');
             $('fortuneReset').hidden=true;$('fortuneDownloadHint').hidden=true;
             $('windowScrollImage').hidden=true;$('windowScrollImage').removeAttribute('src');
-            refreshCampaignSchedule();
+            closeCouponSaveHelp();refreshCampaignSchedule();
         };
         const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
         function randomPrize(prizes,unit){
@@ -2109,19 +2215,26 @@ let fortuneAudioCtx=null;
                 // and writes ONE record. Do not compare JSON strings of Firestore objects: key order
                 // is not a stable representation. The transaction snapshot is authoritative.
                 const result=await runTransaction(db,async tx=>{
-                    const remote=campaignsFromSnapshot(await tx.get(doc(recordsRef,CONFIG_DOC_ID)));
+                    const ref=doc(recordsRef,recordDocId(user.campaignId,user.phone));
+                    const [configSnap,existing]=await Promise.all([tx.get(doc(recordsRef,CONFIG_DOC_ID)),tx.get(ref)]);
+                    const remote=campaignsFromSnapshot(configSnap);
                     const actual=remote.find(c=>c.id===user.campaignId);
                     if(!campaignCanDraw(actual,Date.now())){const e=Error('這一期活動尚未上線或已關閉，請選擇其他活動。');e.drawCode='closed';throw e;}
                     if(actual.game!==game){const e=Error('此活動的遊戲類型已切換，請重新驗證後抽獎。');e.drawCode='game-changed';throw e;}
                     if(!validPrizes(actual.prizes,actual.game)){const e=Error('本期獎項設定有誤，請聯絡管理員。');e.drawCode='prizes-invalid';throw e;}
-                    const ref=doc(recordsRef,recordDocId(user.campaignId,user.phone)),existing=await tx.get(ref);
                     if(existing.exists()){const e=Error('此手機號碼已參加本期抽獎，請至查詢折扣查看原券。');e.drawCode='duplicate';throw e;}
-                    const old=[];
-                    for(const c of remote.filter(c=>c.id!==user.campaignId))old.push(await tx.get(doc(recordsRef,recordDocId(c.id,user.phone))));
+                    // Historical lookups remain exact document reads, in parallel batches.
+                    // All reads finish before the write, preserving atomic duplicate prevention.
+                    const prior=remote.filter(c=>c.id!==user.campaignId);
+                    let isOldCustomer=false;
+                    for(let i=0;i<prior.length&&!isOldCustomer;i+=12){
+                        const matches=await Promise.all(prior.slice(i,i+12).map(c=>tx.get(doc(recordsRef,recordDocId(c.id,user.phone)))));
+                        isOldCustomer=matches.some(s=>s.exists());
+                    }
                     const chosen=randomPrize(actual.prizes,unit);
                     const issued={...user,campaignName:actual.name,prizeId:chosen.name,prizeName:chosen.name,prizeLabel:chosen.label,prizeType:chosen.type,gameType:actual.game,createdAtMs:now,
                         timestamp:new Date(now).toLocaleString('zh-TW',{hour12:false,timeZone:'Asia/Taipei'}),status:'已通過審核',
-                        ...resolvePrizeRules(actual,chosen,now),isOldCustomer:old.some(s=>s.exists())};
+                        ...resolvePrizeRules(actual,chosen,now),isOldCustomer};
                     if(actual.game==='fortune')issued.poem=configuredFortunePoem(chosen);
                     tx.set(ref,issued);
                     return {record:issued,win:chosen,settings:remote};
@@ -2145,7 +2258,7 @@ let fortuneAudioCtx=null;
             try{
                 const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
                 if(game==='fortune'){
-                    await delay(reduced?0:source==='gesture'?350:1500);
+                    await delay(reduced?0:source==='gesture'?120:350);
                     setFortuneState('pulling','好籤出爐！','竹籤正滑出籤筒');playTempleCue('drop');await delay(reduced?0:1600);stopTempleAudio();
                     lastFortuneRecord=record;setFortuneState('landed','好籤落地了！','點一下竹籤，查看專屬籤詩與折抵金');
                 }else{
@@ -2197,53 +2310,44 @@ let fortuneAudioCtx=null;
             $('modalExtraTerms').textContent=record?.terms||''; $('expExtraTerms').textContent=record?.terms||'';
             $('modalExtraExpiry').textContent=record?.expiry?'使用期限：'+record.expiry:''; $('expExtraExpiry').textContent=$('modalExtraExpiry').textContent;
             document.getElementById('resultModal').style.display = 'flex';
+            gridCouponBlob=null;gridCouponEpoch++;gridCouponPending=false;prepareGridCoupon();
         };
 
         window.closeResultModal = function() {
             document.getElementById('resultModal').style.display = 'none';
+            gridCouponEpoch++;gridCouponBlob=null;gridCouponPending=false;
             window.resetSession();
         };
 
-        window.captureAndSaveScreenshot = function() {
-            const exportEl = document.getElementById('exportContainer');
-            html2canvas(exportEl, {
-                scale: 3,
-                useCORS: true,
-                backgroundColor: '#fffdf9'
-            }).then(canvas => {
-                canvas.toBlob(blob => {
-                    const file = new File([blob], `微笑城堡窗簾中獎折扣券_${currentVerifiedUser ? currentVerifiedUser.phone : 'coupon'}.png`, { type: 'image/png' });
-                    
-                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                        navigator.share({
-                            files: [file],
-                            title: '微笑城堡窗簾中獎折扣券',
-                            text: '恭喜獲得微笑城堡窗簾滿額專屬折扣券！請將此圖片儲存至相簿或於結帳時出示。'
-                        }).catch(() => {
-                            triggerBlobDownload(blob);
-                        });
-                    } else {
-                        triggerBlobDownload(blob);
+        let gridCouponBlob=null,gridCouponPending=false,gridCouponEpoch=0;
+        function prepareGridCoupon(){
+            if(gridCouponPending)return;
+            if(typeof html2canvas!=='function'){$('gridSaveLabel').textContent='存入相簿';$('gridSaveButton').disabled=false;$('gridImageButton').disabled=true;return;}
+            const epoch=gridCouponEpoch;
+            gridCouponPending=true;$('gridSaveButton').disabled=true;$('gridImageButton').disabled=true;$('gridSaveLabel').textContent='正在產生券面…';
+            Promise.resolve().then(()=>html2canvas($('exportContainer'),{scale:3,useCORS:true,backgroundColor:'#fffdf9'}))
+                .then(canvas=>new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('empty_image')),'image/png')))
+                .then(blob=>{if(epoch===gridCouponEpoch)gridCouponBlob=blob;})
+                .catch(err=>{if(epoch===gridCouponEpoch)console.error('Coupon render failed:',err);})
+                .finally(()=>{
+                    if(epoch===gridCouponEpoch){
+                        gridCouponPending=false;$('gridSaveButton').disabled=false;$('gridImageButton').disabled=!gridCouponBlob;$('gridSaveLabel').textContent=gridCouponBlob?'存入相簿／下載':'重新產生券面';
                     }
-                }, 'image/png');
-            }).catch(err => {
-                console.error("Screenshot error:", err);
-                showCustomModal("截圖儲存失敗，請直接進行手機手動截圖。", "提示", "warning");
-            });
-        };
-
-        function triggerBlobDownload(blob) {
-            const url = URL.createObjectURL(blob);
-            const downloadLink = document.createElement('a');
-            downloadLink.href = url;
-            downloadLink.download = `微笑城堡窗簾中獎折扣券_${currentVerifiedUser ? currentVerifiedUser.phone : 'coupon'}.png`;
-            document.body.appendChild(downloadLink);
-            downloadLink.click();
-            document.body.removeChild(downloadLink);
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-            showCustomModal("截圖檔案已自動下載！手機版亦可直接手動截圖。", "存入相簿成功", "success");
+                });
         }
+        window.showGridCouponImage=function(){
+            if(gridCouponBlob)openCouponSaveHelp(gridCouponBlob,'微笑城堡窗簾中獎折扣券_'+(currentVerifiedUser?.phone||'coupon')+'.png');
+        };
+        window.captureAndSaveScreenshot=function(){
+            if(gridCouponBlob){
+                saveCouponBlob(gridCouponBlob,'微笑城堡窗簾中獎折扣券_'+(currentVerifiedUser?.phone||'coupon')+'.png');return;
+            }
+            if(typeof html2canvas!=='function'){
+                showCustomModal('目前無法產生圖片，請截圖保留完整券面。','提示','warning');return;
+            }
+            prepareGridCoupon();
+            showCustomModal('正在準備完整券面，完成後請再點「存入相簿」。','準備圖片中','info');
+        };
 
         window.performLookup = async function() {
             const phone=document.getElementById('lookupPhoneInput').value.trim();
@@ -2268,7 +2372,7 @@ let fortuneAudioCtx=null;
                     <div class="coupon-badge border-2 border-dashed border-amber-400 rounded-xl p-4 text-center">${r.prizeLabel?'<div class="font-bold text-castle-redDark">'+escapeTableText(r.prizeLabel)+'</div>':''}<div class="text-3xl font-black text-castle-red">${escapeTableText(r.prizeName||'--')}</div><div class="text-xs">原始優惠券紀錄，是否仍可使用請依活動條款及審核狀態確認</div></div>
                     ${r.expiry?'<div>使用期限：'+escapeTableText(r.expiry)+'</div>':''}
                     ${r.terms?'<div>使用條件：'+escapeTableText(r.terms)+'</div>':''}
-                    ${r.gameType==='fortune'&&displayAuditStatus(r.status)!=='已作廢'?'<button class="fortune-download-extra" data-fortune-index="'+results.indexOf(r)+'">下載原始籤詩折抵券</button>':''}
+                    ${r.gameType==='fortune'&&displayAuditStatus(r.status)!=='已作廢'?'<button class="fortune-download-extra" data-fortune-index="'+results.indexOf(r)+'">儲存原始籤詩折抵券</button>':''}
                     <div>審核狀態：${escapeTableText(displayAuditStatus(r.status))}</div>
                 </div>`).join('');
                 container.querySelectorAll('[data-fortune-index]').forEach(btn=>btn.onclick=()=>{
